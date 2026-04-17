@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ about.full_name|default:"Personal Portfolio" }}{% endblock %}</title>
+    <meta
+        name="description"
+        content="{% if about %}{{ about.intro_text }}{% else %}Dynamic Django portfolio website with admin-managed content.{% endif %}"
+    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'portfolio/css/styles.css' %}">
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem("portfolio-theme");
+                var theme = savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.dataset.theme = theme;
+            } catch (error) {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="page-loader" id="page-loader" aria-hidden="true">
+        <div class="loader-core"></div>
+        <p>Loading portfolio...</p>
+    </div>
+
+    <div class="page-backdrop"></div>
+
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" href="#home">
+                <span class="brand-mark">AP</span>
+                <span class="brand-copy">{{ about.full_name|default:"Portfolio" }}</span>
+            </a>
+
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="site-nav" id="site-nav" data-nav>
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#certificates">Certificates</a>
+                <a href="#contact">Contact</a>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+                    <span class="theme-toggle-track">
+                        <span class="theme-toggle-thumb"></span>
+                    </span>
+                    <span class="theme-toggle-label">Theme</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="container flash-stack">
+                {% for message in messages %}
+                    <div class="flash-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <p>{{ about.full_name|default:"Your Portfolio" }}. Built with Django, HTML, CSS, and JavaScript.</p>
+            <a href="/admin/">Admin</a>
+        </div>
+    </footer>
+
+    <script src="{% static 'portfolio/js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,326 @@
+{% extends "portfolio/base.html" %}
+
+{% block title %}{{ about.full_name|default:"Personal Portfolio" }} | Portfolio{% endblock %}
+
+{% block content %}
+<section class="hero section" id="home">
+    <div class="container hero-grid">
+        <div class="hero-copy reveal">
+            <span class="section-kicker">{{ about.hero_greeting|default:"Hello, I'm" }}</span>
+            <h1>{{ about.full_name|default:"Your Name" }}</h1>
+            <div class="hero-typing">
+                <span>{{ about.hero_headline|default:"Full-Stack Django Developer" }}</span>
+                <span class="typing-line">
+                    <span
+                        class="typing-text"
+                        data-typing
+                        data-roles="{% if about and about.typing_roles %}{{ about.typing_roles }}{% else %}Django Developer,Frontend Builder,Problem Solver{% endif %}"
+                    ></span>
+                    <span class="typing-caret"></span>
+                </span>
+            </div>
+            <p class="hero-description">
+                {% if about %}
+                    {{ about.intro_text }}
+                {% else %}
+                    Add your personal details in the Django admin to fully personalize this portfolio.
+                {% endif %}
+            </p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#projects">View Projects</a>
+                <a class="button button-secondary" href="#contact">Contact Me</a>
+                {% if about and about.resume_url %}
+                    <a class="button button-ghost" href="{{ about.resume_url }}" target="_blank" rel="noreferrer">Resume</a>
+                {% endif %}
+            </div>
+            <div class="hero-stats">
+                <article class="stat-card">
+                    <strong>{{ projects|length }}</strong>
+                    <span>Projects</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ skills|length }}</strong>
+                    <span>Skills</span>
+                </article>
+                <article class="stat-card">
+                    <strong>{{ certificates|length }}</strong>
+                    <span>Certificates</span>
+                </article>
+            </div>
+        </div>
+
+        <div class="hero-visual reveal">
+            {% if about and about.profile_image_src %}
+                <div class="portrait-frame">
+                    <img src="{{ about.profile_image_src }}" alt="{{ about.full_name }}">
+                </div>
+            {% else %}
+                <div class="portrait-frame portrait-placeholder">
+                    <div class="portrait-badge">Django</div>
+                    <div class="portrait-badge">Responsive UI</div>
+                    <div class="portrait-badge">Admin Managed</div>
+                    <div class="portrait-shape"></div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="about">
+    <div class="container">
+        <div class="section-heading reveal">
+            <span class="section-kicker">About</span>
+            <h2>{{ about.title|default:"Crafting reliable digital experiences" }}</h2>
+            <p>A quick introduction to my background, mindset, and the journey shaping me as a developer.</p>
+        </div>
+
+        <div class="about-grid">
+            <article class="about-card reveal">
+                <h3>Who I Am</h3>
+                <p>
+                    {% if about %}
+                        {{ about.bio|linebreaksbr }}
+                    {% else %}
+                        Add your biography, profile image, and contact details from the admin panel to bring this section to life.
+                    {% endif %}
+                </p>
+            </article>
+
+            <aside class="about-meta reveal">
+                <div class="info-panel">
+                    <h3>Quick Details</h3>
+                    <ul class="meta-list">
+                        <li><span>Email</span><strong>{{ about.email|default:"you@example.com" }}</strong></li>
+                        <li><span>Location</span><strong>{{ about.location|default:"Add your location" }}</strong></li>
+                        {% if about and about.phone %}
+                            <li><span>Phone</span><strong>{{ about.phone }}</strong></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="info-panel">
+                    <h3>Profiles</h3>
+                    <div class="social-links">
+                        {% if about and about.github_url %}
+                            <a href="{{ about.github_url }}" target="_blank" rel="noreferrer">GitHub</a>
+                        {% endif %}
+                        {% if about and about.linkedin_url %}
+                            <a href="{{ about.linkedin_url }}" target="_blank" rel="noreferrer">LinkedIn</a>
+                        {% endif %}
+                        {% if about and about.twitter_url %}
+                            <a href="{{ about.twitter_url }}" target="_blank" rel="noreferrer">Twitter</a>
+                        {% endif %}
+                        {% if not about or not about.github_url and not about.linkedin_url and not about.twitter_url %}
+                            <span class="empty-state-inline">Add your social links in admin.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="skills">
+    <div class="container">
+        <div class="section-heading reveal">
+            <span class="section-kicker">Skills</span>
+            <h2>Technical skills and tools</h2>
+            <p>A focused set of technologies, frameworks, and practical strengths I use to build reliable software.</p>
+        </div>
+
+        <div class="skill-groups">
+            {% for category, category_skills in grouped_skills.items %}
+                <div class="skill-group reveal">
+                    <div class="skill-group-header">
+                        <h3>{{ category }}</h3>
+                        <span>{{ category_skills|length }} items</span>
+                    </div>
+                    <div class="skill-list">
+                        {% for skill in category_skills %}
+                            <article class="skill-card">
+                                <div class="skill-copy">
+                                    <h4>{{ skill.name }}</h4>
+                                    <p>{{ skill.description|default:"Confidently delivered in real projects." }}</p>
+                                </div>
+                                <div class="skill-meter" aria-label="{{ skill.name }} proficiency">
+                                    <span style="width: {{ skill.proficiency }}%;"></span>
+                                </div>
+                                <strong class="skill-value">{{ skill.proficiency }}%</strong>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-panel reveal">
+                    <p>Add your skills in the admin panel to populate this section.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="projects">
+    <div class="container">
+        <div class="section-heading reveal">
+            <span class="section-kicker">Projects</span>
+            <h2>Projects I've built</h2>
+            <p>A selection of academic and personal work that reflects my problem-solving approach and development experience.</p>
+        </div>
+
+        <div class="filter-row reveal" data-filter-controls>
+            <button class="filter-chip is-active" type="button" data-filter="all">All</button>
+            {% for technology in technologies %}
+                <button class="filter-chip" type="button" data-filter="{{ technology.slug }}">{{ technology.name }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="project-grid">
+            {% for project in projects %}
+                <article
+                    class="project-card reveal"
+                    data-project-card
+                    data-tech="{% for technology in project.technologies.all %}{{ technology.slug }} {% endfor %}"
+                >
+                    <div class="project-media">
+                        {% if project.featured_image_src %}
+                            <img src="{{ project.featured_image_src }}" alt="{{ project.title }}">
+                        {% else %}
+                            <div class="project-placeholder">
+                                <span>{{ project.title }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="project-body">
+                        <div class="project-header">
+                            <h3>{{ project.title }}</h3>
+                            {% if project.completed_on %}
+                                <span>{{ project.completed_on|date:"M Y" }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="project-summary">{{ project.summary }}</p>
+                        <p class="project-description">{{ project.description|linebreaksbr }}</p>
+                        <div class="project-tags">
+                            {% for technology in project.technologies.all %}
+                                <span>{{ technology.name }}</span>
+                            {% empty %}
+                                <span>General</span>
+                            {% endfor %}
+                        </div>
+                        <div class="project-links">
+                            {% if project.live_url %}
+                                <a href="{{ project.live_url }}" target="_blank" rel="noreferrer">Live Demo</a>
+                            {% endif %}
+                            {% if project.source_url %}
+                                <a href="{{ project.source_url }}" target="_blank" rel="noreferrer">Source Code</a>
+                            {% endif %}
+                            {% if project.case_study_url %}
+                                <a href="{{ project.case_study_url }}" target="_blank" rel="noreferrer">Case Study</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-panel reveal">
+                    <p>Add projects from the admin panel to display them here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="certificates">
+    <div class="container">
+        <div class="section-heading reveal">
+            <span class="section-kicker">Certificates</span>
+            <h2>Certifications and achievements</h2>
+            <p>Recognitions, completed programs, and learning milestones that support my growth in technology.</p>
+        </div>
+
+        <div class="certificate-grid">
+            {% for certificate in certificates %}
+                <article class="certificate-card reveal">
+                    {% if certificate.image_src %}
+                        <div class="certificate-media">
+                            <img src="{{ certificate.image_src }}" alt="{{ certificate.title }}">
+                        </div>
+                    {% endif %}
+                    <div class="certificate-body">
+                        <div class="certificate-meta">
+                            <span>{{ certificate.issuer }}</span>
+                            <span>{{ certificate.issue_date|date:"M d, Y" }}</span>
+                        </div>
+                        <h3>{{ certificate.title }}</h3>
+                        {% if certificate.description %}
+                            <p>{{ certificate.description }}</p>
+                        {% endif %}
+                        <div class="certificate-links">
+                            {% if certificate.credential_id %}
+                                <span>ID: {{ certificate.credential_id }}</span>
+                            {% endif %}
+                            {% if certificate.credential_url %}
+                                <a href="{{ certificate.credential_url }}" target="_blank" rel="noreferrer">Verify</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-panel reveal">
+                    <p>Add certificates in admin to display them here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" id="contact">
+    <div class="container contact-grid">
+        <div class="contact-copy reveal">
+            <span class="section-kicker">Contact</span>
+            <h2>Let us build something thoughtful together</h2>
+            <p>
+                Your messages are saved directly to the Django database and appear in the admin inbox for easy follow-up.
+            </p>
+            <div class="info-panel">
+                <h3>Reach Out</h3>
+                <ul class="meta-list">
+                    <li><span>Email</span><strong>{{ about.email|default:"you@example.com" }}</strong></li>
+                    <li><span>Location</span><strong>{{ about.location|default:"Remote / On-site" }}</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="contact-form-card reveal">
+            <form method="post" class="contact-form">
+                {% csrf_token %}
+                {{ form.website }}
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="{{ form.name.id_for_label }}">Name</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+                    <div class="form-field">
+                        <label for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.subject.id_for_label }}">Subject</label>
+                    {{ form.subject }}
+                    {{ form.subject.errors }}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.message.id_for_label }}">Message</label>
+                    {{ form.message }}
+                    {{ form.message.errors }}
+                </div>
+                {% if form.non_field_errors %}
+                    <div class="form-errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <button class="button button-primary button-full" type="submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
